@@ -1,13 +1,17 @@
 {
   "site": {
     "title": "lovensay",
-    "tagline": "say it. out loud. with feeling."
+    "tagline": "用心講話"
   },
   "about": {
-    "name": "R",
-    "bio": "i make small weird things on the internet. some of them work. all of them have feelings ♥",
+    "name": "Ras",
+    "bio": "♥",
     "note": "welcome to my desk ✿",
-    "chips": ["she/her", "vibe coder", "brown enjoyer"]
+    "chips": [
+      "she/her",
+      "vibe coder",
+      "brown enjoyer"
+    ]
   },
   "now": {
     "body": "✿ the next one is cooking… check back soon."
