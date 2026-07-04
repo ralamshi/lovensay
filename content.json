@@ -1,0 +1,32 @@
+{
+  "site": {
+    "title": "lovensay",
+    "tagline": "say it. out loud. with feeling."
+  },
+  "about": {
+    "name": "R",
+    "bio": "i make small weird things on the internet. some of them work. all of them have feelings ♥",
+    "note": "welcome to my desk ✿",
+    "chips": ["she/her", "vibe coder", "brown enjoyer"]
+  },
+  "now": {
+    "body": "✿ the next one is cooking… check back soon."
+  },
+  "projects": [
+    {
+      "title": "tts.lovensay",
+      "url": "https://tts.lovensay.com",
+      "desc": "type a thing → it says the thing. cute voices. that's it.",
+      "status": "live"
+    }
+  ],
+  "sayo_lines": [
+    "ok hi! say something.",
+    "i think you're cute.",
+    "psst… try the konami code.",
+    "lovensay. love + say.",
+    "did you click the hearts yet? :3",
+    "i'm sayo. i live here.",
+    "tell someone you love them today ♥"
+  ]
+}

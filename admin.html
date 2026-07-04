@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>lovensay — admin</title>
+<meta name="robots" content="noindex,nofollow"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Bricolage+Grotesque:wght@700;800&display=swap"/>
+<link rel="stylesheet" href="assets/style.css"/>
+<style>
+  body { padding-bottom: 60px; }
+  .admin-wrap { max-width: 640px; margin: 0 auto; padding: 32px 20px; }
+  .admin-wrap h1 { font-family: var(--font-display); font-size: 26px; margin: 0 0 4px; }
+  .admin-wrap .sub { color: var(--fg-mute); font-family: var(--font-mono); font-size: 12px; margin-bottom: 24px; }
+  label { display: block; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--fg-2); margin: 14px 0 5px; }
+  input[type=text], input[type=password], input[type=url], textarea {
+    width: 100%; font-family: var(--font-body); font-size: 15px;
+    border: 2px solid var(--border); border-radius: 8px; padding: 9px 11px;
+    background: #fff; color: var(--fg); box-sizing: border-box;
+  }
+  textarea { resize: vertical; min-height: 64px; font-family: var(--font-mono); font-size: 13px; }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; }
+  .proj-item, .line-item { border: 1.5px dashed var(--brown-300); border-radius: 8px; padding: 10px; margin-top: 10px; position: relative; }
+  .rm-btn {
+    position: absolute; top: 6px; right: 6px; background: var(--cherry); color: #fff;
+    border: none; border-radius: 6px; width: 22px; height: 22px; cursor: pointer; font-size: 12px; line-height: 1;
+  }
+  .add-btn {
+    margin-top: 10px; background: var(--brown-200); border: 2px solid var(--border);
+    border-radius: 8px; padding: 8px 14px; font-family: var(--font-mono); font-size: 12px; cursor: pointer;
+  }
+  .save-bar {
+    position: sticky; bottom: 0; margin-top: 28px; padding: 14px 0;
+    background: var(--bg); border-top: 2px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  #status { font-family: var(--font-mono); font-size: 12px; color: var(--fg-2); }
+  .gate { max-width: 420px; margin: 80px auto; text-align: center; }
+  .gate input { margin: 12px 0; }
+  .hint { font-family: var(--font-mono); font-size: 11px; color: var(--fg-mute); text-align: left; margin-top: 8px; }
+  fieldset { border: 2px solid var(--border); border-radius: 12px; padding: 16px; margin: 24px 0; }
+  legend { font-family: var(--font-display); font-weight: 800; font-size: 15px; padding: 0 8px; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <span class="wordmark">lovensay<span class="plus">.</span> admin</span>
+  <div class="actions">
+    <a class="icon-btn" href="index.html" title="view site" style="text-decoration:none;display:grid;place-items:center;">🏠</a>
+  </div>
+</div>
+
+<div id="gate" class="admin-wrap gate">
+  <h1>♥ unlock admin</h1>
+  <p class="sub">paste a GitHub personal access token (classic, "repo" scope) to edit content. it's stored only in this browser — never sent anywhere except GitHub's API.</p>
+  <input type="password" id="tokenInput" placeholder="ghp_..." class="js-focus"/>
+  <button class="btn primary" id="unlockBtn" style="width:100%;">unlock</button>
+  <p class="hint">create one at github.com/settings/tokens → "Tokens (classic)" → generate new → check "repo".</p>
+</div>
+
+<div id="editor" class="admin-wrap" hidden>
+  <h1>edit lovensay</h1>
+  <p class="sub">changes go live on the site in about a minute after saving.</p>
+
+  <fieldset>
+    <legend>hero</legend>
+    <label>tagline</label>
+    <input type="text" id="f-tagline"/>
+  </fieldset>
+
+  <fieldset>
+    <legend>about</legend>
+    <label>name</label>
+    <input type="text" id="f-name"/>
+    <label>bio</label>
+    <textarea id="f-bio"></textarea>
+    <label>note (small handwritten line)</label>
+    <input type="text" id="f-note"/>
+    <label>chips (comma separated)</label>
+    <input type="text" id="f-chips"/>
+  </fieldset>
+
+  <fieldset>
+    <legend>now</legend>
+    <label>what's cooking</label>
+    <textarea id="f-now"></textarea>
+  </fieldset>
+
+  <fieldset>
+    <legend>projects</legend>
+    <div id="projList"></div>
+    <button class="add-btn" id="addProject">+ add project</button>
+  </fieldset>
+
+  <fieldset>
+    <legend>sayo says... (mascot lines)</legend>
+    <div id="lineList"></div>
+    <button class="add-btn" id="addLine">+ add line</button>
+  </fieldset>
+
+  <div class="save-bar">
+    <button class="btn primary" id="saveBtn">💾 save & publish</button>
+    <span id="status"></span>
+    <button class="icon-btn" id="forgetBtn" title="forget token" style="margin-left:auto;">🔒</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var OWNER = 'ralamshi', REPO = 'lovensay', BRANCH = 'main', PATH = 'content.json';
+  var API = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/' + PATH;
+  var TOKEN_KEY = 'lovensay_admin_token';
+
+  var gate = document.getElementById('gate');
+  var editor = document.getElementById('editor');
+  var statusEl = document.getElementById('status');
+  var currentSha = null;
+
+  function b64EncodeUtf8(str) {
+    return btoa(unescape(encodeURIComponent(str)));
+  }
+  function b64DecodeUtf8(str) {
+    return decodeURIComponent(escape(atob(str)));
+  }
+
+  function setStatus(msg, isErr) {
+    statusEl.textContent = msg;
+    statusEl.style.color = isErr ? 'var(--cherry)' : 'var(--fg-2)';
+  }
+
+  function ghHeaders(token) {
+    return { 'Authorization': 'token ' + token, 'Accept': 'application/vnd.github+json' };
+  }
+
+  function loadContent(token) {
+    setStatus('loading content…');
+    fetch(API + '?ref=' + BRANCH, { headers: ghHeaders(token) })
+      .then(function (r) {
+        if (!r.ok) throw new Error('GitHub said: ' + r.status + ' — check your token has "repo" access to ' + OWNER + '/' + REPO);
+        return r.json();
+      })
+      .then(function (file) {
+        currentSha = file.sha;
+        var data = JSON.parse(b64DecodeUtf8(file.content));
+        populateForm(data);
+        gate.hidden = true;
+        editor.hidden = false;
+        setStatus('loaded ✓');
+      })
+      .catch(function (e) {
+        setStatus(e.message, true);
+      });
+  }
+
+  function populateForm(d) {
+    d.site = d.site || {}; d.about = d.about || {}; d.now = d.now || {};
+    document.getElementById('f-tagline').value = d.site.tagline || '';
+    document.getElementById('f-name').value = d.about.name || '';
+    document.getElementById('f-bio').value = d.about.bio || '';
+    document.getElementById('f-note').value = d.about.note || '';
+    document.getElementById('f-chips').value = (d.about.chips || []).join(', ');
+    document.getElementById('f-now').value = d.now.body || '';
+
+    var projList = document.getElementById('projList');
+    projList.innerHTML = '';
+    (d.projects || []).forEach(addProjectRow);
+
+    var lineList = document.getElementById('lineList');
+    lineList.innerHTML = '';
+    (d.sayo_lines || []).forEach(addLineRow);
+  }
+
+  function addProjectRow(p) {
+    p = p || { title: '', url: '', desc: '', status: 'live' };
+    var div = document.createElement('div');
+    div.className = 'proj-item';
+    div.innerHTML =
+      '<button class="rm-btn" type="button">✕</button>' +
+      '<label>title</label><input type="text" class="p-title" value="' + escAttr(p.title) + '"/>' +
+      '<label>url</label><input type="url" class="p-url" value="' + escAttr(p.url) + '"/>' +
+      '<label>description</label><textarea class="p-desc">' + escHtml(p.desc) + '</textarea>' +
+      '<label><input type="checkbox" class="p-status" ' + (p.status === 'live' ? 'checked' : '') + ' style="width:auto;display:inline;vertical-align:middle;margin-right:6px;"/>live</label>';
+    div.querySelector('.rm-btn').addEventListener('click', function () { div.remove(); });
+    document.getElementById('projList').appendChild(div);
+  }
+  function addLineRow(text) {
+    var div = document.createElement('div');
+    div.className = 'line-item';
+    div.innerHTML =
+      '<button class="rm-btn" type="button">✕</button>' +
+      '<input type="text" class="l-text" value="' + escAttr(text || '') + '"/>';
+    div.querySelector('.rm-btn').addEventListener('click', function () { div.remove(); });
+    document.getElementById('lineList').appendChild(div);
+  }
+  function escAttr(s) { return String(s || '').replace(/"/g, '&quot;'); }
+  function escHtml(s) { return String(s || '').replace(/</g, '&lt;'); }
+
+  function collectForm() {
+    var chips = document.getElementById('f-chips').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    var projects = Array.from(document.querySelectorAll('.proj-item')).map(function (row) {
+      return {
+        title: row.querySelector('.p-title').value.trim(),
+        url: row.querySelector('.p-url').value.trim(),
+        desc: row.querySelector('.p-desc').value.trim(),
+        status: row.querySelector('.p-status').checked ? 'live' : 'wip',
+      };
+    });
+    var sayo_lines = Array.from(document.querySelectorAll('.l-text')).map(function (i) { return i.value.trim(); }).filter(Boolean);
+    return {
+      site: { title: 'lovensay', tagline: document.getElementById('f-tagline').value.trim() },
+      about: {
+        name: document.getElementById('f-name').value.trim(),
+        bio: document.getElementById('f-bio').value.trim(),
+        note: document.getElementById('f-note').value.trim(),
+        chips: chips,
+      },
+      now: { body: document.getElementById('f-now').value.trim() },
+      projects: projects,
+      sayo_lines: sayo_lines,
+    };
+  }
+
+  function save() {
+    var token = localStorage.getItem(TOKEN_KEY);
+    if (!token) { setStatus('no token found — reload', true); return; }
+    var data = collectForm();
+    var body = {
+      message: 'update content via admin panel',
+      content: b64EncodeUtf8(JSON.stringify(data, null, 2)),
+      sha: currentSha,
+      branch: BRANCH,
+    };
+    setStatus('saving…');
+    fetch(API, { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, ghHeaders(token)), body: JSON.stringify(body) })
+      .then(function (r) {
+        if (!r.ok) return r.json().then(function (e) { throw new Error(e.message || ('HTTP ' + r.status)); });
+        return r.json();
+      })
+      .then(function (res) {
+        currentSha = res.content.sha;
+        setStatus('✓ saved — live on the site in ~1 min');
+      })
+      .catch(function (e) { setStatus('save failed: ' + e.message, true); });
+  }
+
+  document.getElementById('unlockBtn').addEventListener('click', function () {
+    var t = document.getElementById('tokenInput').value.trim();
+    if (!t) return;
+    localStorage.setItem(TOKEN_KEY, t);
+    loadContent(t);
+  });
+  document.getElementById('addProject').addEventListener('click', function () { addProjectRow(); });
+  document.getElementById('addLine').addEventListener('click', function () { addLineRow(''); });
+  document.getElementById('saveBtn').addEventListener('click', save);
+  document.getElementById('forgetBtn').addEventListener('click', function () {
+    localStorage.removeItem(TOKEN_KEY);
+    location.reload();
+  });
+
+  var saved = localStorage.getItem(TOKEN_KEY);
+  if (saved) loadContent(saved);
+})();
+</script>
+</body>
+</html>

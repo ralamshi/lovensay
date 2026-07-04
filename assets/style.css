@@ -1,0 +1,267 @@
+/* =========================================================
+   lovensay — design tokens (trimmed)
+   ========================================================= */
+:root {
+  --brown-950: #1c120a;
+  --brown-800: #3f2a18;
+  --brown-700: #5a3a1f;
+  --brown-500: #9c6a3c;
+  --brown-300: #d6ab83;
+  --brown-200: #ead0ad;
+  --brown-100: #f4e3c8;
+  --brown-050: #faf2e2;
+
+  --cherry:      #c0392b;
+  --cherry-soft: #e57067;
+  --butter:      #f5c451;
+
+  --bg:        var(--brown-050);
+  --bg-card:   #fffaf0;
+  --fg:        var(--brown-950);
+  --fg-2:      var(--brown-700);
+  --fg-mute:   var(--brown-500);
+  --border:    var(--brown-950);
+
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body:    'Bricolage Grotesque', system-ui, sans-serif;
+  --font-hand:    'Caveat', cursive;
+  --font-mono:    'JetBrains Mono', ui-monospace, monospace;
+
+  --shadow: 4px 4px 0 0 var(--border);
+  --shadow-sm: 2px 2px 0 0 var(--border);
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; }
+a { color: var(--fg-2); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:hover { color: var(--cherry); }
+button { font-family: inherit; }
+
+/* ---------- layout ---------- */
+.wrap { max-width: 720px; margin: 0 auto; padding: 0 20px; }
+section { padding: 56px 0; }
+section:first-of-type { padding-top: 24px; }
+
+/* ---------- top bar ---------- */
+.top-bar {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 20px;
+  background: rgba(250, 242, 226, .88);
+  backdrop-filter: blur(6px);
+  border-bottom: 2px solid var(--border);
+}
+.top-bar .wordmark {
+  font-family: var(--font-display); font-weight: 800; font-size: 18px;
+  letter-spacing: -.02em; color: var(--fg);
+}
+.top-bar .wordmark .plus { color: var(--cherry); }
+.top-bar .actions { display: flex; align-items: center; gap: 10px; }
+.icon-btn {
+  background: none; border: 2px solid var(--border); border-radius: 8px;
+  width: 34px; height: 34px; display: grid; place-items: center;
+  cursor: pointer; font-size: 15px; box-shadow: var(--shadow-sm);
+  transition: transform .1s ease;
+}
+.icon-btn:active { transform: translate(1px,1px); box-shadow: none; }
+
+/* ---------- hero ---------- */
+.hero {
+  position: relative;
+  padding: 48px 0 32px;
+  text-align: center;
+  overflow: hidden;
+}
+.hero h1 {
+  font-family: var(--font-display); font-weight: 800;
+  font-size: clamp(44px, 12vw, 84px);
+  letter-spacing: -0.03em; line-height: .95; margin: 0 0 12px;
+}
+.hero .tagline {
+  font-family: var(--font-hand);
+  font-size: clamp(22px, 5vw, 30px);
+  color: var(--fg-2);
+  margin: 0 auto 22px;
+  max-width: 420px;
+  transform: rotate(-1deg);
+}
+.hero .hearts-hint {
+  font-family: var(--font-mono); font-size: 12px; color: var(--fg-mute);
+}
+.hero-hearts {
+  position: relative;
+  height: 130px;
+  margin-top: 8px;
+  touch-action: manipulation;
+}
+.flying-heart {
+  position: absolute;
+  width: 30px; height: 30px;
+  cursor: pointer;
+  filter: drop-shadow(2px 2px 0 rgba(28,18,10,.25));
+  transition: transform .12s cubic-bezier(.34,1.56,.64,1);
+  user-select: none;
+}
+.flying-heart:hover { transform: scale(1.15) rotate(-6deg); }
+.flying-heart.popped { animation: pop-out .28s forwards; }
+@keyframes pop-out {
+  0%   { transform: scale(1); opacity: 1; }
+  60%  { transform: scale(1.5) rotate(18deg); opacity: 1; }
+  100% { transform: scale(.2); opacity: 0; }
+}
+.score-pill {
+  font-family: var(--font-mono); font-size: 13px;
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--cherry); color: var(--brown-050);
+  padding: 5px 12px; border-radius: 999px;
+  border: 2px solid var(--border);
+}
+
+/* ---------- cards ---------- */
+.card {
+  background: var(--bg-card);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px;
+}
+.card + .card { margin-top: 16px; }
+.eyebrow {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--fg-mute); margin: 0 0 10px;
+}
+.about-card h2 { font-family: var(--font-display); font-size: 32px; margin: 0 0 10px; }
+.about-card h2 .accent { color: var(--cherry); }
+.about-card p { margin: 0 0 14px; font-size: 17px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  font-family: var(--font-mono); font-size: 11px;
+  background: var(--brown-200); border: 1.5px solid var(--border);
+  border-radius: 999px; padding: 4px 10px;
+}
+
+.now-card { border-color: var(--cherry); }
+.now-card p { margin: 0; font-family: var(--font-hand); font-size: 22px; color: var(--fg-2); }
+
+.project-card { display: block; text-decoration: none; color: inherit; }
+.project-card:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 0 var(--border); }
+.project-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.project-title { font-family: var(--font-display); font-weight: 800; font-size: 19px; }
+.project-url { font-family: var(--font-mono); font-size: 12px; color: var(--fg-mute); }
+.badge-live {
+  margin-left: auto; font-family: var(--font-mono); font-size: 10px;
+  background: #6b7a3a; color: var(--brown-050); padding: 4px 8px; border-radius: 4px;
+}
+.project-desc { margin: 0; font-size: 15px; color: var(--fg-2); }
+
+/* ---------- play (pinball CTA) ---------- */
+.play-card { text-align: center; }
+.play-card p { color: var(--fg-2); margin: 8px 0 18px; }
+.btn {
+  font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+  background: var(--butter); color: var(--brown-950);
+  border: 2px solid var(--border); border-radius: 10px;
+  padding: 12px 22px; cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform .1s ease, box-shadow .1s ease;
+}
+.btn:hover { transform: translate(-2px,-2px); box-shadow: var(--shadow); }
+.btn:active { transform: translate(1px,1px); box-shadow: none; }
+.btn.primary { background: var(--cherry); color: var(--brown-050); }
+
+/* ---------- footer ---------- */
+footer {
+  text-align: center; padding: 40px 20px 60px;
+  font-family: var(--font-mono); font-size: 13px; color: var(--fg-mute);
+}
+footer a { color: var(--fg-2); }
+
+/* ---------- mascot ---------- */
+.mascot-wrap {
+  position: fixed; right: 14px; bottom: 14px; z-index: 50;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+}
+.mascot {
+  width: 84px; cursor: pointer;
+  animation: float 5s ease-in-out infinite;
+  filter: drop-shadow(2px 3px 0 rgba(28,18,10,.3));
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50%      { transform: translateY(-6px) rotate(2deg); }
+}
+.mascot:hover { animation-play-state: paused; }
+.bubble {
+  max-width: 210px;
+  background: var(--bg-card);
+  border: 2px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-family: var(--font-hand);
+  font-size: 18px;
+  line-height: 1.15;
+  animation: pop .2s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes pop { 0% { transform: scale(.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+/* ---------- pinball modal ---------- */
+.pinball-modal {
+  position: fixed; inset: 0; z-index: 300;
+  background: rgba(20,13,7,.85);
+  display: flex; align-items: center; justify-content: center;
+  padding: 12px;
+}
+.pinball-modal[hidden] { display: none; }
+.pinball-frame {
+  background: #0e0905; border: 4px solid var(--brown-300);
+  border-radius: 8px; max-width: 100%;
+  box-shadow: 0 0 40px rgba(187,138,91,.35);
+}
+.pinball-hud {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 14px; background: #1c120a; color: var(--butter);
+  font-family: var(--font-mono); font-size: 12px;
+  border-bottom: 2px solid var(--brown-700);
+}
+.pinball-hud button {
+  background: transparent; border: 1.5px solid var(--brown-700);
+  color: var(--brown-300); font-family: var(--font-mono); font-size: 11px;
+  padding: 4px 9px; border-radius: 4px; cursor: pointer;
+}
+#pinballCanvas { display: block; touch-action: none; max-width: 100%; height: auto; }
+.pinball-touch {
+  display: flex; gap: 8px; padding: 10px 12px;
+  background: #1c120a; border-top: 2px solid var(--brown-700);
+}
+.pinball-touch button {
+  flex: 1; padding: 14px 0; font-family: var(--font-mono); font-size: 13px;
+  border: 2px solid var(--brown-700); border-radius: 6px; cursor: pointer;
+}
+.pinball-touch .btn-l, .pinball-touch .btn-r { background: var(--cherry); color: #fff; }
+.pinball-touch .btn-launch { background: var(--butter); color: var(--brown-950); }
+
+/* ---------- accessibility ---------- */
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ---------- mobile ---------- */
+@media (max-width: 480px) {
+  section { padding: 40px 0; }
+  .wrap { padding: 0 16px; }
+  .card { padding: 18px; border-radius: 10px; }
+  .mascot { width: 64px; }
+  .bubble { font-size: 16px; max-width: 170px; }
+  .hero-hearts { height: 100px; }
+}
