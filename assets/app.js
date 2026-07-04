@@ -54,8 +54,8 @@
       }
       if (d.about) {
         setText('.js-about-name', d.about.name);
-        setText('.js-about-bio', d.about.bio);
-        setText('.js-about-note', d.about.note);
+        setMd('.js-about-bio', d.about.bio);
+        setMd('.js-about-note', d.about.note);
         if (Array.isArray(d.about.chips)) {
           var chipWrap = document.querySelector('.js-chips');
           if (chipWrap) {
@@ -68,7 +68,7 @@
           }
         }
       }
-      if (d.now) setText('.js-now', d.now.body);
+      if (d.now) setMd('.js-now', d.now.body);
       if (Array.isArray(d.projects)) {
         var list = document.querySelector('.js-projects');
         if (list) {
@@ -82,7 +82,7 @@
                 '<div class="project-url">' + escapeHtml((p.url || '').replace(/^https?:\/\//, '')) + '</div></div>' +
                 (p.status === 'live' ? '<span class="badge-live">LIVE</span>' : '') +
               '</div>' +
-              '<p class="project-desc">' + escapeHtml(p.desc || '') + '</p>';
+              '<p class="project-desc">' + mdLite(p.desc || '') + '</p>';
             list.appendChild(a);
           });
         }
@@ -97,10 +97,25 @@
     var el = document.querySelector(sel);
     if (el) el.textContent = val;
   }
+  function setMd(sel, val) {
+    if (!val) return;
+    var el = document.querySelector(sel);
+    if (el) el.innerHTML = mdLite(val);
+  }
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
+  }
+  // tiny markdown: **bold** *italic* `code` [text](https://url) + line breaks
+  function mdLite(src) {
+    var s = escapeHtml(src);
+    s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    s = s.replace(/\n/g, '<br>');
+    return s;
   }
 
   // ---------- Sayo mascot ----------

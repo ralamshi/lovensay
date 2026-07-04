@@ -37,6 +37,12 @@ html { scroll-behavior: smooth; }
 body {
   margin: 0;
   background: var(--bg);
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(90,58,31,.08) 50%, transparent 51%),
+    radial-gradient(1px 1px at 73% 42%, rgba(90,58,31,.07) 50%, transparent 51%),
+    radial-gradient(1px 1px at 38% 81%, rgba(90,58,31,.06) 50%, transparent 51%),
+    repeating-linear-gradient(0deg,  transparent 0 23px, rgba(90,58,31,.07) 23px 24px),
+    repeating-linear-gradient(90deg, transparent 0 23px, rgba(90,58,31,.07) 23px 24px);
   color: var(--fg);
   font-family: var(--font-body);
   line-height: 1.55;
@@ -57,7 +63,7 @@ section:first-of-type { padding-top: 24px; }
   position: sticky; top: 0; z-index: 40;
   display: flex; align-items: center; justify-content: space-between;
   padding: 14px 20px;
-  background: rgba(250, 242, 226, .88);
+  background: rgba(250, 242, 226, .92);
   backdrop-filter: blur(6px);
   border-bottom: 2px solid var(--border);
 }
@@ -130,10 +136,20 @@ section:first-of-type { padding-top: 24px; }
 /* ---------- cards ---------- */
 .card {
   background: var(--bg-card);
+  background-image:
+    radial-gradient(1px 1px at 22% 28%, rgba(90,58,31,.06) 50%, transparent 51%),
+    radial-gradient(1px 1px at 68% 72%, rgba(90,58,31,.05) 50%, transparent 51%);
   border: 2px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   padding: 24px;
+}
+.about-card { transform: rotate(-.4deg); }
+.now-card { transform: rotate(.4deg); }
+.card code {
+  font-family: var(--font-mono); font-size: .88em;
+  background: var(--brown-100); border: 1px solid var(--brown-300);
+  padding: 1px 5px; border-radius: 4px;
 }
 .card + .card { margin-top: 16px; }
 .eyebrow {
